@@ -99,6 +99,8 @@ class Payment {
   // Obtenir les paiements par statut
   static async findByStatus(status, limit = 100) {
     try {
+      // Ensure limit is an integer for the SQL query
+      const intLimit = parseInt(limit, 10);
       const payments = await query(`
         SELECT 
           p.*,
@@ -112,7 +114,7 @@ class Payment {
         WHERE p.payment_status = ?
         ORDER BY p.created_at DESC
         LIMIT ?
-      `, [status, limit]);
+      `, [status, intLimit]);
       
       return payments.map(payment => new Payment(payment));
     } catch (error) {
