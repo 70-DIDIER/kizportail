@@ -1,0 +1,320 @@
+<div class="row">
+    <!-- Statistiques générales -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Utilisateurs aujourd'hui
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <%= stats.users.total_users %>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Revenus aujourd'hui
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <%= stats.payments.total_revenue || 0 %> FCFA
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Sessions actives
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <%= stats.users.active_users %>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-wifi fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Paiements terminés
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <%= stats.payments.completed_payments || 0 %>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Utilisateurs actifs -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Utilisateurs actifs</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow">
+                        <a class="dropdown-item" href="/admin/users?status=active">Voir tous les utilisateurs actifs</a>
+                        <a class="dropdown-item" href="/admin/users">Voir tous les utilisateurs</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>MAC</th>
+                                <th>Forfait</th>
+                                <th>Dernière activité</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (activeUsers.length > 0) { %>
+                                <% activeUsers.forEach(function(user) { %>
+                                <tr>
+                                    <td>
+                                        <strong><%= user.username %></strong><br>
+                                        <small class="text-muted"><%= user.phoneNumber %></small>
+                                    </td>
+                                    <td><code><%= user.macAddress %></code></td>
+                                    <td>
+                                        <span class="badge bg-primary"><%= user.packageName %></span>
+                                    </td>
+                                    <td>
+                                        <%= new Date(user.lastActivity).toLocaleString('fr-FR') %>
+                                    </td>
+                                    <td>
+                                        <a href="/admin/users/<%= user.id %>" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="disconnectUser(<%= user.id %>)">
+                                            <i class="fas fa-disconnect"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        <i class="fas fa-info-circle"></i> Aucun utilisateur actif
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statut Mikrotik -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Statut Mikrotik</h6>
+                <button class="btn btn-sm btn-outline-primary" onclick="testMikrotikConnection()">
+                    <i class="fas fa-sync"></i> Tester
+                </button>
+            </div>
+            <div class="card-body">
+                <% if (mikrotikStats.connected) { %>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> 
+                        <strong>Connecté</strong><br>
+                        <small><%= mikrotikStats.activeSessions %> sessions actives</small>
+                    </div>
+                <% } else { %>
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>Déconnecté</strong><br>
+                        <small><%= mikrotikStats.error %></small>
+                    </div>
+                <% } %>
+                
+                <div class="mt-3">
+                    <a href="/admin/mikrotik" class="btn btn-primary btn-sm">
+                        <i class="fas fa-cog"></i> Gérer Mikrotik
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forfaits populaires -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Forfaits populaires</h6>
+            </div>
+            <div class="card-body">
+                <% if (popularPackages.length > 0) { %>
+                    <% popularPackages.forEach(function(pkg) { %>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong><%= pkg.name %></strong><br>
+                            <small class="text-muted"><%= pkg.purchase_count %> achats</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success"><%= pkg.total_revenue %> FCFA</span>
+                        </div>
+                    </div>
+                    <% }); %>
+                <% } else { %>
+                    <p class="text-muted text-center">
+                        <i class="fas fa-info-circle"></i> Aucune donnée disponible
+                    </p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Paiements récents -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Paiements récents</h6>
+                <a href="/admin/payments" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i> Voir tous
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Utilisateur</th>
+                                <th>Forfait</th>
+                                <th>Montant</th>
+                                <th>Méthode</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (recentPayments.length > 0) { %>
+                                <% recentPayments.forEach(function(payment) { %>
+                                <tr>
+                                    <td><code><%= payment.transactionId.substring(0, 15) %>...</code></td>
+                                    <td>
+                                        <strong><%= payment.username %></strong><br>
+                                        <small class="text-muted"><%= payment.phoneNumber %></small>
+                                    </td>
+                                    <td><%= payment.packageName %></td>
+                                    <td><%= payment.amount %> FCFA</td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            <%= payment.paymentMethod.replace('_', ' ').toUpperCase() %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <% if (payment.paymentStatus === 'completed') { %>
+                                            <span class="badge bg-success">Terminé</span>
+                                        <% } else if (payment.paymentStatus === 'pending') { %>
+                                            <span class="badge bg-warning">En attente</span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger">Échoué</span>
+                                        <% } %>
+                                    </td>
+                                    <td><%= new Date(payment.createdAt).toLocaleString('fr-FR') %></td>
+                                </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">
+                                        <i class="fas fa-info-circle"></i> Aucun paiement récent
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function disconnectUser(userId) {
+    if (confirm('Êtes-vous sûr de vouloir déconnecter cet utilisateur ?')) {
+        fetch(`/admin/users/${userId}/action`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                action: 'disconnect'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Une erreur s\'est produite');
+        });
+    }
+}
+
+function testMikrotikConnection() {
+    fetch('/api/mikrotik/test')
+        .then(response => response.json())
+        .then(data => {
+            if (data.connected) {
+                alert('Connexion Mikrotik OK');
+            } else {
+                alert('Connexion Mikrotik échouée: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors du test de connexion');
+        });
+}
+</script>

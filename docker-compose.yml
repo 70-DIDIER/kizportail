@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # Application KizPortail
+  kizportail:
+    build: .
+    container_name: kizportail-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=kizportail
+      - DB_USER=kizportail
+      - DB_PASSWORD=kizportail_password
+      - MIKROTIK_HOST=192.168.1.1
+      - MIKROTIK_USER=admin
+      - MIKROTIK_PASSWORD=admin
+      - MIKROTIK_PORT=8728
+      - SESSION_SECRET=your_secret_session_key
+      - JWT_SECRET=your_jwt_secret_key
+    depends_on:
+      - mysql
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - kizportail-network
+
+  # Base de données MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: kizportail-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=kizportail
+      - MYSQL_USER=kizportail
+      - MYSQL_PASSWORD=kizportail_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - kizportail-network
+
+  # Redis pour les sessions (optionnel)
+  redis:
+    image: redis:7-alpine
+    container_name: kizportail-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - kizportail-network
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: kizportail-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - kizportail
+    networks:
+      - kizportail-network
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  kizportail-network:
+    driver: bridge

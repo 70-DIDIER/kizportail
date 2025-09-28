@@ -1,0 +1,173 @@
+<div class="card shadow-lg">
+    <div class="card-header bg-warning text-dark text-center">
+        <h2><i class="fas fa-credit-card"></i> Paiement</h2>
+        <p class="mb-0">Finalisez votre achat</p>
+    </div>
+    
+    <div class="card-body p-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="payment-summary">
+                    <h4><i class="fas fa-receipt"></i> Résumé de la commande</h4>
+                    <div class="summary-item">
+                        <strong>Forfait:</strong> <%= package.name %>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Durée:</strong> <%= package.duration_hours %> heure(s)
+                    </div>
+                    <div class="summary-item">
+                        <strong>Prix:</strong> <span class="price-highlight"><%= package.price_fcfa %> FCFA</span>
+                    </div>
+                    <hr>
+                    <div class="summary-item total">
+                        <strong>Total à payer:</strong> <span class="price-highlight"><%= package.price_fcfa %> FCFA</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="payment-methods">
+                    <h4><i class="fas fa-mobile-alt"></i> Méthodes de paiement</h4>
+                    
+                    <div class="payment-option" data-method="orange_money">
+                        <div class="payment-card">
+                            <i class="fas fa-mobile-alt fa-2x text-warning"></i>
+                            <div>
+                                <h5>Orange Money</h5>
+                                <p class="text-muted">Paiement sécurisé</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-option" data-method="mtn_momo">
+                        <div class="payment-card">
+                            <i class="fas fa-mobile-alt fa-2x text-success"></i>
+                            <div>
+                                <h5>MTN MoMo</h5>
+                                <p class="text-muted">Paiement sécurisé</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-option" data-method="moov_money">
+                        <div class="payment-card">
+                            <i class="fas fa-mobile-alt fa-2x text-info"></i>
+                            <div>
+                                <h5>Moov Money</h5>
+                                <p class="text-muted">Paiement sécurisé</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button id="processPayment" class="btn btn-success btn-lg" disabled>
+                <i class="fas fa-check"></i> Confirmer le paiement
+            </button>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="/packages" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour aux forfaits
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de paiement -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation de paiement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
+                    <h4>Paiement Mobile Money</h4>
+                    <p>Un SMS sera envoyé à votre numéro <strong><%= user.phoneNumber %></strong></p>
+                    <p>Suivez les instructions pour confirmer le paiement de <strong><%= package.price_fcfa %> FCFA</strong></p>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Le paiement sera traité automatiquement. Vous recevrez un SMS de confirmation.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" id="confirmPayment">
+                    <i class="fas fa-check"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let selectedPaymentMethod = null;
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    const processButton = document.getElementById('processPayment');
+    const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+    const confirmButton = document.getElementById('confirmPayment');
+    
+    // Sélection de la méthode de paiement
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Retirer la sélection précédente
+            paymentOptions.forEach(opt => opt.classList.remove('selected'));
+            
+            // Sélectionner la nouvelle option
+            this.classList.add('selected');
+            selectedPaymentMethod = this.getAttribute('data-method');
+            
+            // Activer le bouton de paiement
+            processButton.disabled = false;
+        });
+    });
+    
+    // Traitement du paiement
+    processButton.addEventListener('click', function() {
+        if (selectedPaymentMethod) {
+            paymentModal.show();
+        }
+    });
+    
+    // Confirmation finale du paiement
+    confirmButton.addEventListener('click', function() {
+        const transactionId = 'TXN_' + Date.now() + '_' + Math.random().toString(36).substring(2, 15);
+        
+        const paymentData = {
+            paymentMethod: selectedPaymentMethod,
+            transactionId: transactionId
+        };
+        
+        // Afficher un indicateur de chargement
+        confirmButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+        confirmButton.disabled = true;
+        
+        // Traiter le paiement
+        fetch('/process-payment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(paymentData)
+        })
+        .then(response => response.text())
+        .then(html => {
+            document.body.innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Une erreur s\'est produite lors du paiement');
+            confirmButton.innerHTML = '<i class="fas fa-check"></i> Confirmer';
+            confirmButton.disabled = false;
+        });
+    });
+});
+</script>

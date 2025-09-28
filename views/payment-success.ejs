@@ -1,0 +1,98 @@
+<div class="card shadow-lg">
+    <div class="card-header bg-success text-white text-center">
+        <h2><i class="fas fa-check-circle"></i> Paiement réussi !</h2>
+        <p class="mb-0">Votre accès Internet est maintenant actif</p>
+    </div>
+    
+    <div class="card-body p-4">
+        <div class="text-center mb-4">
+            <i class="fas fa-wifi fa-4x text-success mb-3"></i>
+            <h3 class="text-success">Connexion établie</h3>
+            <p class="text-muted">Vous pouvez maintenant naviguer sur Internet</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h5><i class="fas fa-receipt text-primary"></i> Détails de votre forfait</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Forfait:</strong> <%= package.name %></li>
+                        <li><strong>Durée:</strong> <%= package.duration_hours %> heure(s)</li>
+                        <li><strong>Prix payé:</strong> <%= package.price_fcfa %> FCFA</li>
+                        <li><strong>Expire le:</strong> <%= new Date(expiryTime).toLocaleString('fr-FR') %></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h5><i class="fas fa-info-circle text-info"></i> Informations importantes</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-shield-alt text-success"></i> Connexion sécurisée</li>
+                        <li><i class="fas fa-clock text-warning"></i> Accès automatique</li>
+                        <li><i class="fas fa-mobile-alt text-primary"></i> Pas de mot de passe requis</li>
+                        <li><i class="fas fa-headset text-info"></i> Support disponible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-success mt-4">
+            <h5><i class="fas fa-rocket"></i> Vous êtes maintenant connecté !</h5>
+            <p class="mb-0">Votre accès Internet est actif. Vous pouvez fermer cette page et commencer à naviguer.</p>
+        </div>
+
+        <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg" onclick="window.location.href='http://www.google.com'">
+                <i class="fas fa-globe"></i> Commencer à naviguer
+            </button>
+        </div>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">
+                <i class="fas fa-clock"></i> 
+                Votre session expire automatiquement dans <%= package.duration_hours %> heure(s)
+            </small>
+        </div>
+    </div>
+</div>
+
+<script>
+// Redirection automatique après 10 secondes
+let countdown = 10;
+const countdownElement = document.createElement('div');
+countdownElement.className = 'text-center mt-3';
+countdownElement.innerHTML = `
+    <small class="text-muted">
+        <i class="fas fa-clock"></i> 
+        Redirection automatique dans <span id="countdown">${countdown}</span> secondes...
+    </small>
+`;
+
+document.querySelector('.card-body').appendChild(countdownElement);
+
+const countdownInterval = setInterval(() => {
+    countdown--;
+    document.getElementById('countdown').textContent = countdown;
+    
+    if (countdown <= 0) {
+        clearInterval(countdownInterval);
+        window.location.href = 'http://www.google.com';
+    }
+}, 1000);
+
+// Vérifier périodiquement le statut de connexion
+setInterval(async () => {
+    try {
+        const response = await fetch('/status');
+        const data = await response.json();
+        
+        if (data.status === 'expired') {
+            alert('Votre session a expiré. Veuillez vous reconnecter.');
+            window.location.href = '/';
+        }
+    } catch (error) {
+        console.log('Vérification du statut...');
+    }
+}, 30000); // Vérifier toutes les 30 secondes
+</script>
