@@ -20,10 +20,10 @@ async function createAdmin(username, password) {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // Insérer le nouvel admin
+    // Insérer le nouvel admin avec le rôle "operator"
     const result = await query(
       'INSERT INTO admins (username, password_hash, role, is_active) VALUES (?, ?, ?, ?)',
-      [username, passwordHash, 'superadmin', true]
+      [username, passwordHash, 'operator', true]
     );
 
     if (result.affectedRows === 1) {
